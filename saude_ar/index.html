@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>AR Medication Checker - Saude AR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@6.1.1/dist/aframe-extras.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+  <style>
+    body{margin:0; overflow:hidden; font-family: Arial, sans-serif}
+    /* overlay card */
+    #infoCard{
+      position:fixed; left:12px; right:12px; bottom:12px; background:rgba(255,255,255,0.95);
+      border-radius:8px; padding:12px; box-shadow:0 6px 18px rgba(0,0,0,0.25);
+      display:flex; gap:12px; align-items:center; z-index:10;
+    }
+    #infoText{flex:1}
+    #progressBar{height:8px; background:#eee; border-radius:6px; width:140px; overflow:hidden}
+    #progressFill{height:100%; width:0%; background:#3a86ff}
+    #smallBtn{padding:8px 10px; border-radius:6px; background:#2a9d8f; color:#fff; border:none}
+  </style>
+</head>
+<body>
+  <a-scene embedded arjs="sourceType: webcam;">
+    <a-entity camera></a-entity>
+
+    <a-marker preset="hiro">
+      <!-- Modelo do medicamento (usar Pil.glb fornecido) -->
+  <a-entity id="modelEntity" gltf-model="url(../Pil.glb)" scale="0.6 0.6 0.6" position="0 0 0"
+        animation-mixer="clip:*; loop: repeat;"
+        animation__pulse="property: scale; to: 0.85 0.85 0.85; dur: 180; dir: alternate; easing: easeOutQuad; loop: false; startEvents: pulse"></a-entity>
+      <a-light type="ambient" color="#BBB"></a-light>
+      <a-light type="directional" intensity="0.8" position="-1 4 5"></a-light>
+    </a-marker>
+  </a-scene>
+
+  <!-- Overlay UI minimal -->
+  <div id="infoCard">
+    <div id="infoText">
+      <div id="title"><strong>Medicamento: Paracetamol</strong></div>
+      <div id="body">Toque para ver instruções. (Resumo: 500mg)</div>
+    </div>
+    <div>
+      <div id="progressBar"><div id="progressFill"></div></div>
+    </div>
+    <div>
+      <button id="toggleBtn" class="small">Ver Instruções</button>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const el = document.getElementById('modelEntity');
+      const infoTitle = document.getElementById('title');
+      const infoBody = document.getElementById('body');
+      const toggleBtn = document.getElementById('toggleBtn');
+      const progressFill = document.getElementById('progressFill');
+
+      // Estado do card: summary or instructions
+      let showingInstructions = false;
+
+      toggleBtn.addEventListener('click', ()=>{
+        showingInstructions = !showingInstructions;
+        if (showingInstructions){
+          infoTitle.innerHTML = '<strong>Instruções: Paracetamol 500mg</strong>';
+          infoBody.innerText = 'Tomar 1 comprimido a cada 4-6 horas conforme necessário. Não exceder 4g por dia.';
+          toggleBtn.innerText = 'Voltar';
+        } else {
+          infoTitle.innerHTML = '<strong>Medicamento: Paracetamol</strong>';
+          infoBody.innerText = 'Toque para ver instruções. (Resumo: 500mg)';
+          toggleBtn.innerText = 'Ver Instruções';
+        }
+      });
+
+      // Hold-to-scale
+      let holdInterval = null;
+      const holdStep = 0.02;
+      const holdTick = 40; // ms
+      const maxScale = 2.0;
+      const minScale = 0.3;
+
+      function getUniformScale(entity){
+        const s = entity.getAttribute('scale');
+        if (!s) return 1;
+        if (typeof s === 'string') return parseFloat(s.split(' ')[0]);
+        return s.x || 1;
+      }
+      function setUniformScale(entity, v){
+        entity.setAttribute('scale', `${v} ${v} ${v}`);
+      }
+
+      function startHold(){
+        if (holdInterval) return;
+        holdInterval = setInterval(()=>{
+          let s = getUniformScale(el);
+          s = Math.min(maxScale, s + holdStep);
+          setUniformScale(el, s);
+          // update progress based on scale
+          const pct = Math.round((s - minScale)/(maxScale - minScale)*100);
+          progressFill.style.width = pct + '%';
+        }, holdTick);
+      }
+      function stopHold(){
+        if (!holdInterval) return;
+        clearInterval(holdInterval);
+        holdInterval = null;
+      }
+
+      // Tap: toggle card (quick tap on the model)
+      function tapToggle(){
+        toggleBtn.click();
+        // also pulse the model briefly to give feedback
+        if (el) el.emit('pulse');
+      }
+
+      // Events
+      el.addEventListener('mousedown', startHold);
+      window.addEventListener('mouseup', stopHold);
+      el.addEventListener('touchstart', function(e){ e.preventDefault(); startHold(); }, {passive:false});
+      window.addEventListener('touchend', function(e){ stopHold(); tapToggle(); });
+      el.addEventListener('click', function(e){ if (!holdInterval) tapToggle(); });
+
+      // Proximity detection: when camera is near the model, trigger a pulse and visual highlight
+      let inProximity = false;
+      const proximityThreshold = 0.6; // meters
+      const cam = document.querySelector('[camera]');
+      setInterval(()=>{
+        try{
+          if (!el.object3D || !cam || !cam.object3D) return;
+          const modelPos = new THREE.Vector3();
+          const camPos = new THREE.Vector3();
+          el.object3D.getWorldPosition(modelPos);
+          cam.object3D.getWorldPosition(camPos);
+          const dist = camPos.distanceTo(modelPos);
+          if (dist < proximityThreshold && !inProximity){
+            inProximity = true;
+            el.emit('pulse');
+            document.getElementById('infoCard').style.boxShadow = '0 0 20px rgba(58,134,255,0.6)';
+          } else if (dist >= proximityThreshold && inProximity){
+            inProximity = false;
+            document.getElementById('infoCard').style.boxShadow = '0 6px 18px rgba(0,0,0,0.25)';
+          }
+        }catch(e){/* ignore while objects not ready */}
+      }, 300);
+
+      // Reset when marker lost
+      const marker = el.closest('a-marker');
+      if (marker){
+        marker.addEventListener('markerLost', function(){
+          setUniformScale(el, 0.6);
+          progressFill.style.width = '0%';
+          showingInstructions = false;
+          infoTitle.innerHTML = '<strong>Medicamento: Paracetamol</strong>';
+          infoBody.innerText = 'Toque para ver instruções. (Resumo: 500mg)';
+          toggleBtn.innerText = 'Ver Instruções';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+Projeto: meuGloboAR - Subprojeto: saude_ar (AR Medication Checker)
+
+Modelo 3D usado no protótipo:
+- Arquivo local: saude_ar/Pil.glb
+- Tamanho: 137,5 KB (aprox.)
+- https://sketchfab.com/3d-models/pil-97e60c5df3d04bc0a1b86a2427319467#download
+
+====================
+
+1) Recursos (mídia 3D)
+ - [PASS/FAIL] Arquivos .glb presentes e nomeados corretamente (saude_ar/Pil.glb)
+ - Observações: Tamanho do Pil.glb: ~137 KB. Cap/Globo são maiores (1.6MB / 2.25MB).
+
+2) Código e Build
+ - [PASS/FAIL] `saude_ar/index.html` implementa A-Frame + AR.js
+ - [PASS/FAIL] Interações implementadas (press-and-hold, tap, proximity)
+ - Observações: Script implementa hold-to-scale, tap-toggle e pulse animation; caminho relativo para Pil.glb: `../Pil.glb`.
+
+3) Experiência de RA
+ - [PASS/FAIL] Modelo aparece sobre o marcador e é posicionado de forma adequada
+ - [PASS/FAIL] Feedback visual presente (card, barra de progresso, pulse)
+ - Observações: Ajustes de `scale`/`position` podem ser feitos conforme variabilidade de câmera/ambiente.
+
+4) Interatividade
+ - [PASS/FAIL] Press-and-hold aumenta escala continuamente
+ - [PASS/FAIL] Tap alterna card (Resumo / Instruções) e dispara pulse
+ - [PASS/FAIL] Proximity detection dispara pulse e destaca card
+
+5) Otimização de Mídias
+ - [PASS/FAIL] Tamanho dos .glb é aceitável para Web (Pil.glb pequeno). Considerar otimizar Cap/Globo se usados.
+ - Observações: Para produção, recomenda-se compressão DRACO e geração de LODs.
+
+6) Publicação
+ - [PASS/FAIL] Repositório sincronizado com GitHub (push realizado)
+ - [PASS/FAIL] `netlify.toml` presente ou site configurado para deploy
