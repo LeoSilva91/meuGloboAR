@@ -1,0 +1,44 @@
+<svg width="900" height="300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="900" height="300" fill="#ffffff" stroke="#000"/>
+  <text x="24" y="34" font-size="20" font-family="Arial" font-weight="bold">AR Medication Checker — Painel: Visualizar a Pílula</text>
+
+  <!-- Left: device camera / marker -->
+  <g transform="translate(24,56)">
+    <rect x="0" y="0" width="300" height="210" fill="#f4f6f8" stroke="#bbb" rx="6"/>
+    <text x="14" y="24" font-size="13" font-family="Arial">Visor da câmera</text>
+    <!-- marker representation -->
+    <rect x="110" y="40" width="80" height="80" fill="#222" stroke="#000"/>
+    <text x="110" y="132" font-size="11" fill="#333">(marcador)</text>
+  </g>
+
+  <!-- Center: pill appears on marker -->
+  <g transform="translate(360,80)">
+    <!-- pill base -->
+    <ellipse cx="120" cy="60" rx="80" ry="40" fill="#f6e27a" stroke="#c59b1f"/>
+    <!-- highlight -->
+    <path d="M60 45 C80 30, 160 30, 180 45" fill="rgba(255,255,255,0.45)"/>
+    <!-- shadow -->
+    <ellipse cx="120" cy="98" rx="70" ry="12" fill="rgba(0,0,0,0.08)"/>
+    <text x="0" y="-8" font-size="14" font-family="Arial">Pílula 3D ancorada ao marcador</text>
+  </g>
+
+  <!-- Right: UI hints and controls -->
+  <g transform="translate(620,64)">
+    <rect x="0" y="0" width="256" height="220" fill="#fafafa" stroke="#ddd" rx="8"/>
+    <text x="12" y="22" font-size="14" font-family="Arial" font-weight="bold">Controles</text>
+    <g transform="translate(12,36)">
+      <rect x="0" y="0" width="220" height="36" rx="6" fill="#3a86ff"/>
+      <text x="12" y="24" font-size="13" fill="#fff">Press and hold (segurar) — aumentar escala</text>
+      <rect x="0" y="52" width="220" height="36" rx="6" fill="#2a9d8f"/>
+      <text x="12" y="74" font-size="13" fill="#fff">Tap (toque) — alternar informações</text>
+      <rect x="0" y="104" width="220" height="36" rx="6" fill="#e76f51"/>
+      <text x="12" y="126" font-size="13" fill="#fff">Capture — salvar imagem</text>
+      <rect x="0" y="156" width="220" height="36" rx="6" fill="#888"/>
+      <text x="12" y="178" font-size="12" fill="#fff">Proximity: destaque automático</text>
+    </g>
+  </g>
+
+  <!-- Bottom caption / notes -->
+  <text x="24" y="280" font-size="12" font-family="Arial" fill="#333">Fluxo: aponte para o marcador → pílula aparece → pressione e segure para aumentar → toque para ver instruções → capture foto para salvar/compartilhar.</text>
+
+</svg>
