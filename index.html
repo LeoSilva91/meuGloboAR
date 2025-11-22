@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Meu Projeto AR</title>
+  <!-- A-Frame núcleo (renderização 3D) -->
+  <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+  <!-- aframe-extras: habilita animation-mixer para clipes GLB -->
+  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@6.1.1/dist/aframe-extras.min.js"></script>
+  <!-- AR.js para A-Frame (rastreamento marker-based) -->
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+</head>
+<body style="margin:0; overflow:hidden;">
+  <!-- Cena RA embutida que usa a webcam -->
+  <a-scene embedded arjs="sourceType: webcam;">
+    <!-- Câmera controlada pelo AR.js -->
+    <a-entity camera></a-entity>
+    <!-- Marcador Hiro padrão -->
+    <a-marker preset="hiro">
+      <a-entity id="modelEntity" gltf-model="url(Cap.glb)" scale="0.8 0.8 0.8" position="0 0 0"
+        animation-mixer="clip:*; loop: repeat;"></a-entity>
+      <!-- Luz ambiente suave -->
+      <a-light type="ambient" color="#BBB"></a-light>
+      <!-- Luz direcional para realçar o modelo -->
+      <a-light type="directional" intensity="0.8" position="-1 4 5"></a-light>
+    </a-marker>
+  </a-scene>
+  <!-- Script que implementa duas interações:
+       1) press-and-hold (mousedown / touchstart) aumenta a escala enquanto mantém
+       2) click / tap dispara uma animação de "pulse" (pequeno aumento e retorno)
+  -->
+  <script>
+    (function(){
+      const el = document.getElementById('modelEntity');
+      if (!el) return;
+
+      // animação de pulso - será iniciada pelo evento 'pulse'
+      el.setAttribute('animation__pulse', {
+        property: 'scale',
+        to: '1.3 1.3 1.3',
+        dur: 160,
+        dir: 'alternate',
+        easing: 'easeOutQuad',
+        loop: false,
+        startEvents: 'pulse'
+      });
+
+      // helpers para escala uniforme
+      function getUniformScale(entity){
+        const s = entity.getAttribute('scale');
+        if (!s) return 1;
+        if (typeof s === 'string') return parseFloat(s.split(' ')[0]);
+        return s.x || 1;
+      }
+      function setUniformScale(entity, v){
+        entity.setAttribute('scale', `${v} ${v} ${v}`);
+      }
+
+      // Press-and-hold: aumenta a escala enquanto mantém pressionado
+      let holdInterval = null;
+      const holdStep = 0.02; // quanto cresce a cada tick
+      const holdTick = 30; // ms
+      const maxScale = 2.5;
+
+      function startHold(){
+        if (holdInterval) return;
+        holdInterval = setInterval(()=>{
+          let s = getUniformScale(el);
+          s = Math.min(maxScale, s + holdStep);
+          setUniformScale(el, s);
+        }, holdTick);
+      }
+      function stopHold(){
+        if (!holdInterval) return;
+        clearInterval(holdInterval);
+        holdInterval = null;
+      }
+
+      // Tap / click: dispara o evento 'pulse' que ativa a animação definida
+      function tapPulse(){
+        el.emit('pulse');
+      }
+
+      // Events: mouse + touch
+      el.addEventListener('mousedown', startHold);
+      window.addEventListener('mouseup', stopHold);
+      el.addEventListener('touchstart', function(e){ e.preventDefault(); startHold(); }, {passive:false});
+      window.addEventListener('touchend', function(e){ stopHold(); tapPulse(); });
+
+      // click separado para desktops (curto click -> pulse)
+      el.addEventListener('click', function(e){
+        // evita conflito com hold (se foi hold, não dispare um pulse imediato)
+        if (holdInterval) return;
+        tapPulse();
+      });
+
+      // opcional: reset de escala quando o marcador é perdido/reencontrado
+      const marker = el.closest('a-marker');
+      if (marker){
+        marker.addEventListener('markerLost', function(){
+          // volta à escala inicial quando o marcador some
+          setUniformScale(el, 1);
+          stopHold();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
