@@ -47,7 +47,13 @@
     <div>
       <button id="toggleBtn" class="small">Ver Instruções</button>
     </div>
+    <div>
+      <button id="captureBtn" class="small">Capturar</button>
+    </div>
   </div>
+
+  <!-- Loader overlay -->
+  <div id="loader" style="position:fixed; left:0; right:0; top:0; bottom:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); color:#fff; font-size:18px; z-index:20">Carregando modelo...</div>
 
   <script>
     (function(){
@@ -143,6 +149,35 @@
           }
         }catch(e){/* ignore while objects not ready */}
       }, 300);
+
+      // Capture button: take screenshot of the renderer and trigger download
+      const captureBtn = document.getElementById('captureBtn');
+      const sceneEl = document.querySelector('a-scene');
+      captureBtn.addEventListener('click', function(){
+        if (!sceneEl || !sceneEl.renderer){
+          alert('Cena ainda não pronta para captura. Tente novamente em alguns segundos.');
+          return;
+        }
+        try{
+          const dataURL = sceneEl.renderer.domElement.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = dataURL;
+          a.download = 'ar_capture.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }catch(e){
+          alert('Falha ao capturar a cena: ' + e.message);
+        }
+      });
+
+      // Hide loader when model loaded or when scene is ready
+      const loader = document.getElementById('loader');
+      el.addEventListener('model-loaded', function(){
+        if (loader) loader.style.display = 'none';
+      });
+      // safety: hide loader when scene reports loaded
+      sceneEl.addEventListener('loaded', function(){ if (loader) loader.style.display = 'none'; });
 
       // Reset when marker lost
       const marker = el.closest('a-marker');

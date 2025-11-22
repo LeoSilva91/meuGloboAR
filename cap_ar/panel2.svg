@@ -1,0 +1,7 @@
+<svg width="720" height="180" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="180" fill="#fff" stroke="#000"/>
+  <text x="20" y="30" font-size="18" font-family="Arial">2) Boné 3D surge alinhado ao marcador</text>
+  <circle cx="120" cy="110" r="36" fill="#222"/>
+  <rect x="80" y="60" width="80" height="20" fill="#222"/>
+  <text x="220" y="90" font-size="14">Ícones: Hold to resize • Tap to change color</text>
+</svg>

@@ -1,0 +1,8 @@
+<svg width="720" height="180" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="180" fill="#fff" stroke="#000"/>
+  <text x="20" y="30" font-size="18" font-family="Arial">5) Ajuste fino (botões +/−) e confirmar</text>
+  <rect x="60" y="60" width="160" height="80" fill="#f1f1f1" stroke="#000"/>
+  <text x="80" y="100" font-size="14">Botões +  −  para subir/baixar</text>
+  <rect x="280" y="110" width="120" height="30" rx="6" fill="#3a86ff"/>
+  <text x="310" y="130" font-size="14" fill="#fff">Confirmar</text>
+</svg>

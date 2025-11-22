@@ -1,0 +1,9 @@
+<svg width="720" height="180" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="180" fill="#fff" stroke="#000"/>
+  <text x="20" y="30" font-size="18" font-family="Arial">6) Salvar foto / Comprar • Reset quando marcador perdido</text>
+  <rect x="60" y="60" width="120" height="80" rx="8" fill="#2a9d8f"/>
+  <text x="70" y="100" font-size="14" fill="#fff">Salvar foto</text>
+  <rect x="210" y="60" width="120" height="80" rx="8" fill="#e76f51"/>
+  <text x="230" y="100" font-size="14" fill="#fff">Comprar</text>
+  <text x="380" y="110" font-size="12">Se marcador removido → fade out + reset</text>
+</svg>
